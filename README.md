@@ -85,7 +85,7 @@ Recovering a deleted secret took 2 seconds and brought back the same value. The 
 
 The whole lab cost $0.04 in actual charges, and all of it was about 25 minutes of Scenario 9's VM (Cost Management, 10-01-2026 to 12-09-2026, [check](docs/evidence/check-2026-12-09.txt)). Scenario 8's Entra ID P2 trial had recurring billing turned off and was canceled at teardown. Resource groups, VNets, NSGs, RBAC, locks, policy, managed identities and test users have no charge.
 
-Evidence is sanitized: subscription, tenant and object IDs are replaced with `<guid>`, and real domains with `contoso.onmicrosoft.com`. No credentials or parameter files with real IDs are committed. Roles were assigned to groups and managed identities, at the narrowest scope and with the narrowest built-in role that worked.
+Evidence is sanitized: subscription, tenant and object IDs are replaced with `<guid>`, and real domains with `contoso.onmicrosoft.com`. No credentials or parameter files with real IDs are committed. Roles were assigned to groups and managed identities, at the narrowest scope and with the narrowest built-in role that worked. On 12-09-2026 I removed my own elevated access (User Access Administrator at the root scope). The removal script checked that it was the only assignment of its kind for my account and that my Owner role on the subscription stayed in place ([evidence](docs/evidence/elevated-access-removed-2026-12-09.txt)).
 
 ## Repository layout
 
@@ -105,6 +105,5 @@ Evidence is sanitized: subscription, tenant and object IDs are replaced with `<g
 - Scenario 8 was built in the portal and with Microsoft Graph calls, because Entra objects aren't Bicep resources. Reproducing it needs a P1 or P2 license or another trial.
 - Scenario 9's Bicep covers the network, vault and role assignment but not the VM or the secret value. It was checked with what-if, not deployed.
 - The misconfigurations were deliberate, so this shows diagnosis technique, not handling a surprise outage.
-- My account still has User Access Administrator at the root scope (elevated access), which the 12-09-2026 check confirmed. Microsoft says to remove it once root-scope changes are done, and in production I would.
 
 Every user, group and piece of data in this lab is a test object, and everything ran in my own subscription and trial tenant.

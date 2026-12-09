@@ -1,0 +1,13 @@
+Removal of my elevated access (User Access Administrator at root scope /), approved 12-09-2026, run with a scratch script
+(az CLI, signed in as me). Commands from Microsoft's "Elevate access to manage all Azure subscriptions and management
+groups" page and the az role assignment reference. IDs and e-mail addresses are masked.
+
+=== Remove elevated access (User Access Administrator at /), 12-09-2026 11:57:03 AM EST ===
+signed in; subscription: AZ104_PracticeSubscription
+before: User Access Administrator assignments at /: 1 in total, 1 for this account, 0 for other principals (not touched)
+before: Owner on the subscription for this account: 1 assignment(s) at subscription
+deleted: User Access Administrator at / for this account (az exit 0)
+verified: 0 User Access Administrator assignments at / for this account
+verified: Owner on the subscription unchanged (1 assignment(s))
+
+DONE uaa-remove
