@@ -1,55 +1,57 @@
-# Scenario 4: Policy Remediation Failed — Managed Identity Had No Role
+# Scenario 4: Policy remediation failed because the managed identity had no role
 
-**Ticket:** Two resources in `rg-access-lab-app` were still missing the `costCenter` tag. A policy was set up to tag resources automatically, but its remediation task showed as **Failed**.
+[Back to the README](../README.md)
 
-**Status:** Resolved and verified · **Environment:** Personal Azure lab subscription (not production)
+Ticket: Two resources in `rg-access-lab-app` were still missing the `costCenter` tag. A policy was set up to tag resources automatically, but its remediation task showed as Failed.
+
+Status: Resolved and verified · Environment: Personal Azure lab subscription (not production)
 
 ## Background
 
-Scenario 3 left two pre-existing resources (`vnet-access-lab`, `nsg-ticket-2`) non-compliant with the required `costCenter` tag. To fix them without manual edits, the built-in policy **Inherit a tag from the resource group if missing** (Modify effect) was assigned with a **system-assigned managed identity**, and a remediation task was created.
+Scenario 3 left two pre-existing resources (`vnet-access-lab`, `nsg-ticket-2`) non-compliant with the required `costCenter` tag. To fix them without manual edits, the built-in policy Inherit a tag from the resource group if missing (Modify effect) was assigned with a system-assigned managed identity, and a remediation task was created.
 
 | Concept | Role in this scenario |
 |---|---|
 | Modify effect | Adds the missing tag instead of blocking the request |
 | Remediation task | Applies a Modify policy to resources that already exist |
-| Managed identity | The identity the remediation runs as; it starts with **no permissions** |
+| Managed identity | The identity the remediation runs as; it starts with no permissions |
 
 ## 1. Symptom
 
 The remediation task ended in `Failed`, with 2 of 2 deployments failing:
 
-> The client `<guid>` ... does not have authorization to perform action **`Microsoft.Resources/tags/write`** ... The 'PATCH' request failed with status code: **Forbidden**.
+> The client `<guid>` ... does not have authorization to perform action `Microsoft.Resources/tags/write` ... The 'PATCH' request failed with status code: Forbidden.
 
 Evidence: [`scenario-4-01-symptom.txt`](evidence/scenario-4-01-symptom.txt)
 
-## 2. Initial Hypothesis
+## 2. Initial hypothesis
 
-The policy assignment's managed identity had no RBAC role. When a Modify policy is assigned in the Azure portal, Azure grants the roles listed in the definition's `roleDefinitionIds` automatically. The assignment here was created with the **CLI**, which only grants a role when `--role` and `--identity-scope` are supplied.
+The policy assignment's managed identity had no RBAC role. When a Modify policy is assigned in the Azure portal, Azure grants the roles listed in the definition's `roleDefinitionIds` automatically. The assignment here was created with the CLI, which only grants a role when `--role` and `--identity-scope` are supplied.
 
 ## 3. Diagnostics
 
 | Check | Command | Result |
 |---|---|---|
-| Identity's roles | `az role assignment list --assignee <identity-object-id> --all` | **None** |
+| Identity's roles | `az role assignment list --assignee <identity-object-id> --all` | None |
 | Role the definition declares | `az policy definition show ... --query policyRule.then.details.roleDefinitionIds` | Contributor |
 | Identity in the error matches the assignment | Compared `identity.principalId` to the object ID in the error | Match |
 
-The hypothesis was tested **while the task was still evaluating**, before the failure appeared, by checking the identity's role assignments directly.
+The hypothesis was tested while the task was still evaluating, before the failure appeared, by checking the identity's role assignments directly.
 
 Evidence: [`scenario-4-02-diagnosis.txt`](evidence/scenario-4-02-diagnosis.txt)
 
-## 4. Root Cause
+## 4. Root cause
 
-**The policy assignment's managed identity had no role on the resource group.** The assignment was scripted with the CLI without granting a role, so the remediation's `PATCH` requests to write tags were rejected as `Forbidden`.
+The policy assignment's managed identity had no role on the resource group. The assignment was scripted with the CLI without granting a role, so the remediation's `PATCH` requests to write tags were rejected as `Forbidden`.
 
-## 5. Remediation: Least Privilege Based on Evidence
+## 5. Remediation: least privilege based on evidence
 
-The definition declares **Contributor**, which can create, change, or delete almost any resource. But the error showed the only action required was **`Microsoft.Resources/tags/write`**.
+The definition declares Contributor, which can create, change, or delete almost any resource. But the error showed the only action required was `Microsoft.Resources/tags/write`.
 
 | Option | Decision |
 |---|---|
 | Contributor (declared by the definition) | Not used: far broader than the observed requirement |
-| **Tag Contributor on `rg-access-lab-app`** | ✅ Chosen: covers tag writes only, scoped to the resource group, and tested before closing |
+| Tag Contributor on `rg-access-lab-app` | Yes: Chosen: covers tag writes only, scoped to the resource group, and tested before closing |
 
 Evidence: [`scenario-4-03-remediation.txt`](evidence/scenario-4-03-remediation.txt)
 
@@ -59,11 +61,11 @@ A new remediation task (`remediate-costcenter-retry`) was created after the role
 
 | Check | Result |
 |---|---|
-| Remediation state | ✅ `Succeeded`, 2 of 2 deployments |
-| `vnet-access-lab` costCenter | ✅ `CC-1001` |
-| `nsg-ticket-2` costCenter | ✅ `CC-1001` |
+| Remediation state | Yes: `Succeeded`, 2 of 2 deployments |
+| `vnet-access-lab` costCenter | Yes: `CC-1001` |
+| `nsg-ticket-2` costCenter | Yes: `CC-1001` |
 
-**Tag Contributor was sufficient**, which confirms the narrower role met the requirement.
+Tag Contributor was sufficient, which confirms the narrower role met the requirement.
 
 Evidence: [`scenario-4-04-verification.txt`](evidence/scenario-4-04-verification.txt)
 
@@ -79,7 +81,7 @@ Evidence: [`scenario-4-04-verification.txt`](evidence/scenario-4-04-verification
 - A failed remediation task can't be restarted; a new task must be created
 - The first task used `ReEvaluateCompliance` (about 10 minutes); the retry used existing compliance data (about 1 minute)
 - RBAC changes for managed identities may take several minutes to apply
-## 8. Prevention Implemented: IaC Tag Drift
+## 8. Prevention implemented: IaC tag drift
 
 Bicep `tags` replace a resource's existing tags. The baseline template didn't include `costCenter`, so a redeployment would have removed it from `rg-access-lab-app` (the tag the Modify policy inherits from) and from `vnet-access-lab`.
 

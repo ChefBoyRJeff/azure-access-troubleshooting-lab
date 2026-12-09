@@ -1,16 +1,18 @@
-# Scenario 3: Deployment Blocked by a Required-Tag Policy
+# Scenario 3: Deployment blocked by a required-tag policy
 
-**Ticket:** Lab Tester still had the right role, and the lock issue was fixed, but creating an NSG now failed with an error mentioning a policy.
+[Back to the README](../README.md)
 
-**Status:** Resolved and verified · **Environment:** Personal Azure lab subscription (not production)
+Ticket: Lab Tester still had the right role, and the lock issue was fixed, but creating an NSG now failed with an error mentioning a policy.
+
+Status: Resolved and verified · Environment: Personal Azure lab subscription (not production)
 
 ## 1. Symptom
 
-Creating an NSG in `rg-access-lab-app` failed with **`RequestDisallowedByPolicy`**. The error named the policy assignment (**Require costCenter tag**) and the built-in definition (**Require a tag on resources**).
+Creating an NSG in `rg-access-lab-app` failed with `RequestDisallowedByPolicy`. The error named the policy assignment (Require costCenter tag) and the built-in definition (Require a tag on resources).
 
 Evidence: [`scenario-3-01-symptom.txt`](evidence/scenario-3-01-symptom.txt)
 
-## 2. Initial Hypothesis
+## 2. Initial hypothesis
 
 This is the third type of "access denied" in this lab, and the error code identifies which control blocked the request:
 
@@ -18,7 +20,7 @@ This is the third type of "access denied" in this lab, and the error code identi
 |---|---|
 | `AuthorizationFailed` | RBAC: who the caller is (Scenario 1) |
 | `ScopeLocked` | A resource lock (Scenario 2) |
-| `RequestDisallowedByPolicy` | **Azure Policy: what is being deployed** |
+| `RequestDisallowedByPolicy` | Azure Policy: what is being deployed |
 
 Because the request was evaluated against a policy, the hypothesis was that the NSG didn't meet a policy requirement, not that the user lacked permission.
 
@@ -41,15 +43,15 @@ az policy assignment list --resource-group rg-access-lab-app --query "[].{name:n
 
 Evidence: [`scenario-3-02-diagnosis.txt`](evidence/scenario-3-02-diagnosis.txt)
 
-## 5. Root Cause
+## 5. Root cause
 
-**The policy worked as designed. The request was missing a required tag.** A Deny policy requiring a `costCenter` tag was assigned to the resource group, and the user's create command didn't include that tag.
+The policy worked as designed. The request was missing a required tag. A Deny policy requiring a `costCenter` tag was assigned to the resource group, and the user's create command didn't include that tag.
 
-The underlying cause was the **rollout process**: the policy was enforced with Deny immediately, with no audit period and no notice to users, so routine work started failing without warning.
+The underlying cause was the rollout process: the policy was enforced with Deny immediately, with no audit period and no notice to users, so routine work started failing without warning.
 
 ## 6. Remediation
 
-The user re-ran the request **with the required tag**. Governance wasn't changed: no exemption, no switch to Audit, no deleted assignment.
+The user re-ran the request with the required tag. Governance wasn't changed: no exemption, no switch to Audit, no deleted assignment.
 
 ```powershell
 az network nsg create --resource-group rg-access-lab-app --name nsg-ticket-3 --tags costCenter=CC-1001
@@ -59,25 +61,25 @@ az network nsg create --resource-group rg-access-lab-app --name nsg-ticket-3 --t
 |---|---|
 | Delete the policy or switch it to Audit | Rejected: removes the finance control for everyone |
 | Policy exemption | Rejected: meant for justified exceptions, not a missing tag |
-| **Add the required tag** | ✅ Chosen: compliant request, no change to governance |
+| Add the required tag | Yes: Chosen: compliant request, no change to governance |
 
 ## 7. Verification
 
 | Test | Expected | Result |
 |---|---|---|
-| Create an NSG with `costCenter=CC-1001` | Allowed | ✅ `Succeeded`, tag present |
+| Create an NSG with `costCenter=CC-1001` | Allowed | Yes: `Succeeded`, tag present |
 
 Evidence: [`scenario-3-03-verification.txt`](evidence/scenario-3-03-verification.txt)
 
-## 8. Impact on Existing Resources
+## 8. Impact on existing resources
 
-A compliance scan showed resources that existed **before** the policy are now **non-compliant**: `vnet-access-lab` and `nsg-ticket-2`. Deny didn't delete or modify them; it only affects new create and update requests. Any future **update** to these resources without adding the tag will also be denied, **including a Bicep redeployment of the baseline**, because the template's `tags` parameter doesn't include `costCenter` yet.
+A compliance scan showed resources that existed before the policy are now non-compliant: `vnet-access-lab` and `nsg-ticket-2`. Deny didn't delete or modify them; it only affects new create and update requests. Any future update to these resources without adding the tag will also be denied, including a Bicep redeployment of the baseline, because the template's `tags` parameter doesn't include `costCenter` yet.
 
 Evidence: [`scenario-3-04-noncompliant.txt`](evidence/scenario-3-04-noncompliant.txt)
 
 ## 9. Prevention
 
-- Roll out new Deny policies in stages: assign with **enforcement mode disabled** (`DoNotEnforce`) or the **Audit** effect first, review the results, announce, then enforce
+- Roll out new Deny policies in stages: assign with enforcement mode disabled (`DoNotEnforce`) or the Audit effect first, review the results, announce, then enforce
 - Publish required tags before enforcement
-- Use the **Modify** effect to add tags automatically where possible (see Scenario 4)
+- Use the Modify effect to add tags automatically where possible (see Scenario 4)
 - Add `costCenter` to the Bicep `tags` parameter so IaC deployments stay compliant

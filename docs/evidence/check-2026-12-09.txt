@@ -1,0 +1,46 @@
+Read-only check, run with a scratch script (az CLI, signed in as me) before the docs rewrite. Nothing was changed.
+IDs, e-mail addresses and sign-in names are masked; Entra users are counted, not listed.
+Notes: az104-mg1 is an older, empty management group that isn't part of this lab. SecurityCenterBuiltIn is Defender for Cloud's
+default assignment. Scenario 8's guest was deleted at teardown (scenario-8-09-teardown.txt); the 2 guests counted here are other
+accounts that this check didn't identify. The User Access Administrator assignment at root scope is my account (elevated access).
+
+=== Access troubleshooting lab read-only check, 12-09-2026 11:49:03 AM EST ===
+repo 84c6752 on main; subscription: AZ104_PracticeSubscription
+
+--- 1. Resource groups the scenarios used ---
+  rg-access-lab-app: gone
+  rg-access-lab-other: gone
+  rg-s7-postcheck: gone
+  rg-s8-guest-access: gone
+  rg-s9-keyvault: gone
+
+--- 2. Management groups (Scenario 7 created mg-lab and mg-lab-sandbox) ---
+  2 management groups: az104-mg1, <guid>
+  mg-lab: gone
+  mg-lab-sandbox: gone
+
+--- 3. Soft-deleted Key Vaults (Scenario 9 purged its vault) ---
+  0 soft-deleted vaults
+
+--- 4. Policy assignments at subscription scope ---
+  2: deny-costly-resources (Default), SecurityCenterBuiltIn (Default)
+
+--- 5. Elevated access: User Access Administrator at root scope (/) ---
+  1 assignment(s) at / (principal types: User)
+
+--- 6. Entra objects ---
+  group grp-lab-app-contributors: 1
+  group grp-dyn-finance: 0
+  users named 'Lab Tester': 1
+  guest users (#EXT# in the sign-in name): 2 of 17 users
+  administrative units: 0
+
+--- 7. Actual cost for the 5 groups, 10-01-2026 to today (Cost Management data lags about a day) ---
+  rg-access-lab-app / Bandwidth: 0.00 USD
+  rg-access-lab-app / Storage: 0.00 USD
+  rg-s9-keyvault / Key Vault: 0.00 USD
+  rg-s9-keyvault / Storage: 0.00 USD
+  rg-s9-keyvault / Virtual Machines: 0.04 USD
+  total for the 5 groups: 0.04
+
+DONE acc-check
