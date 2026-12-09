@@ -114,7 +114,7 @@ The role assignment showed NoChange because the template adopted the CLI-created
 | `B2ats_v2` passed the SKU check, then VM create failed `QuotaExceeded` (standardBasv2Family limit 0) | Quota is separate from SKU availability | Check `az vm list-usage` as well; the selection script now checks both |
 | Verification printed `serviceEndpoints=1` with none configured | `@($null).Count` is 1 in PowerShell (same trap as P7) | Filter nulls before counting |
 | Partial tenant ID in evidence | A truncated `WWW-Authenticate` header beat the full-GUID mask | Mask by pattern before truncating, and leak-check every file |
-| User Access Administrator at root `/` | "Access management for Azure resources" left on | Recorded as an accepted risk for this single-admin lab |
+| User Access Administrator at root `/` | "Access management for Azure resources" left on | Kept as an accepted risk until 12-09-2026, when I removed it ([evidence](evidence/elevated-access-removed-2026-12-09.txt)) |
 
 ## Teardown
 
