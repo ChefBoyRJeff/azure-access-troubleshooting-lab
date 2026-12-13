@@ -1,0 +1,55 @@
+Excerpt from the AZ-104 gap session scripts (12-11/12-2026, rg-az104-gaps). Sections copied unchanged; subscription IDs, the synced user and other IDs masked.
+
+=== AZ-104 gap session preflight (read only), 12-11-2026 09:33:18 AM EST ===
+--- 7. Azure Advisor recommendations (existing list, not refreshed) ---
+  recommendations: 20
+    Cost: 2
+    HighAvailability: 13
+    OperationalExcellence: 5
+  [Cost/Low] (Preview) Review unlinked Azure Private DNS zones
+      resource: Microsoft.Network/dnszones privatelink.database.windows.net in rg-lark-data; last updated 12/09/2026 21:14:44
+  [Cost/Low] (Preview) Review unlinked Azure Private DNS zones
+      resource: Microsoft.Network/dnszones privatelink.vaultcore.azure.net in rg-lark-data; last updated 12/09/2026 21:20:31
+  [HighAvailability/High] Use Standard or Premium tier
+      resource: Microsoft.Web/sites asp-lark-edge-receiver in rg-lark-edge-integration; last updated 12/04/2026 00:46:11
+  [HighAvailability/High] Set minimum instance count for App Service to 2
+      resource: MICROSOFT.WEB/SITES asp-lark-edge-receiver in rg-lark-edge-integration; last updated 12/03/2026 16:01:42
+  [HighAvailability/High] Use zone-supported App Service Plan
+      resource: Microsoft.Web/serverFarms asp-lark-edge-receiver in rg-lark-edge-integration; last updated 12/02/2026 02:15:39
+  [HighAvailability/High] Enable zone redundancy for storage accounts to improve high availability and resiliency
+      resource: Microsoft.Storage/storageAccounts stlarkrxcqcbbxgapai5s in rg-lark-edge-integration; last updated 12/01/2026 02:46:58
+  [HighAvailability/High] Enable zone redundancy for storage accounts to improve high availability and resiliency
+      resource: Microsoft.Storage/storageAccounts stlarkintcqcbbxgapai5s in rg-lark-edge-integration; last updated 11/27/2026 10:49:38
+  [HighAvailability/High] Enable zone redundancy for storage accounts to improve high availability and resiliency
+      resource: Microsoft.Storage/storageAccounts stlarkbkpzw5iikganlkqo in rg-lark-edge-backup; last updated 11/26/2026 02:38:52
+  [HighAvailability/High] Enable zone redundancy for Azure SQL Database to achieve high availability and resiliency
+      resource: Microsoft.Sql/servers/databases sqldb-lark-tracking in rg-lark-data; last updated 11/13/2026 21:40:44
+  [HighAvailability/High] Azure Key Vault API versions prior to 2026-02-01 are being retired
+      resource: Microsoft.KeyVault/vaults kv-lark-iqlx77ptc36ws in rg-lark-data; last updated 12/05/2026 09:14:11
+  [HighAvailability/Medium] Use NAT gateway for outbound connectivity
+      resource: MICROSOFT.NETWORK/VIRTUALNETWORKS vnet-dev in rg-cicd-dev; last updated 11/18/2026 15:42:45
+  [HighAvailability/Medium] Use NAT gateway for outbound connectivity
+      resource: MICROSOFT.NETWORK/VIRTUALNETWORKS vnet-spoke1 in rg-hubspoke-lab; last updated 11/18/2026 15:40:45
+  [HighAvailability/Medium] Use NAT gateway for outbound connectivity
+      resource: MICROSOFT.NETWORK/VIRTUALNETWORKS vnet-spoke2 in rg-hubspoke-lab; last updated 11/18/2026 15:40:36
+  [HighAvailability/Medium] Use NAT gateway for outbound connectivity
+      resource: MICROSOFT.NETWORK/VIRTUALNETWORKS vnet-hub in rg-hubspoke-lab; last updated 11/18/2026 15:47:25
+  [HighAvailability/Medium] Use NAT gateway for outbound connectivity
+      resource: MICROSOFT.NETWORK/VIRTUALNETWORKS vnet-prod in rg-cicd-prod; last updated 11/18/2026 15:44:03
+  [OperationalExcellence/High] Create an Azure Service Health alert
+      resource:  <guid> in (subscription); last updated 12/03/2026 06:14:55
+  [OperationalExcellence/Medium] Manage virtual network with IP Address Manager.
+      resource: Microsoft.Network/virtualNetworks vnet-spoke1 in rg-hubspoke-lab; last updated 10/07/2026 04:31:13
+  [OperationalExcellence/Medium] Manage virtual network with IP Address Manager.
+      resource: Microsoft.Network/virtualNetworks vnet-hub in rg-hubspoke-lab; last updated 10/07/2026 04:31:13
+  [OperationalExcellence/Medium] Manage virtual network with IP Address Manager.
+      resource: Microsoft.Network/virtualNetworks vnet-spoke2 in rg-hubspoke-lab; last updated 10/07/2026 04:33:35
+  [OperationalExcellence/Medium] Manage your virtual networks with IP Address Manager.
+      resource:  <guid> in (subscription); last updated 12/11/2026 08:08:35
+
+--- 8. Budgets ---
+  budget-az104-lab: 10.0 Monthly; spent so far 0.8447919386401697 USD
+  budget-larkspur-platform: 5.0 Monthly; spent so far 0.4819941008079107 USD
+  budget-larkspur-ops: 5.0 Monthly; spent so far 0.09667338709677412 USD
+  budget-larkspur-edge-backup: 5.0 Monthly; spent so far 0.1392359296 USD
+  budget-larkspur-edge-integration: 5.0 Monthly; spent so far 0.1330419664 USD

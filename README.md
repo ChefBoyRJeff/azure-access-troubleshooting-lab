@@ -81,6 +81,11 @@ A VM reads its database secret from Key Vault with a system-assigned managed ide
 
 Recovering a deleted secret took 2 seconds and brought back the same value. The network, vault and role assignment are in Bicep, checked with what-if against the live lab.
 
+## Azure Advisor (AZ-104 gap session)
+A read-only pass through Advisor's 20 recommendations for my subscription (2 cost, 13 high availability, 5 operational excellence). Most high-availability items cost money a lab shouldn't spend. The ones worth acting on are a Key Vault API version that's being retired, two private DNS zones linked to nothing, and a free Service Health alert.
+
+Details: [docs/advisor-review.md](docs/advisor-review.md).
+
 ## Cost and security
 
 The whole lab cost $0.04 in actual charges, and all of it was about 25 minutes of Scenario 9's VM (Cost Management, 10-01-2026 to 12-09-2026, [check](docs/evidence/check-2026-12-09.txt)). Scenario 8's Entra ID P2 trial had recurring billing turned off and was canceled at teardown. Resource groups, VNets, NSGs, RBAC, locks, policy, managed identities and test users have no charge.
@@ -95,6 +100,7 @@ Evidence is sanitized: subscription, tenant and object IDs are replaced with `<g
 | `governance/lab-baseline.bicep` | Scenario 7: initiative, assignment and least-privilege policy identity, at management group scope |
 | `keyvault/kv-secret-access.bicep` | Scenario 9: private subnet with a Key Vault service endpoint, RBAC vault with firewall rules, a role assignment on one secret |
 | `docs/scenario-*.md` | One write-up per scenario, each linking its evidence |
+| `docs/advisor-review.md` | AZ-104 gap session: Azure Advisor recommendations reviewed |
 | `docs/runbooks/` | [Deploy, test and tear down](docs/runbooks/deploy-and-teardown.md) |
 | `docs/evidence/` | Sanitized command output for every scenario |
 | `docs/interview-guide.md` | [Live demo script, walkthrough and interview questions](docs/interview-guide.md) |
